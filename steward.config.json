@@ -4,12 +4,9 @@
     "command": "npm ci",
     "timeoutMinutes": 10
   },
-  "check": null,
   "landWhen": "all-checks",
   "land": true,
-  "unitLinks": [
-    "file"
-  ],
+  "unitLinks": ["file"],
   "rulesFile": "REVIEW.md",
   "inspectAfterHours": 24
 }
