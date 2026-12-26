@@ -39,7 +39,7 @@ As a player rebuilding after a respec, I want the buy-out to follow the curated 
 
 - `src/utils/buyOutPlan.js` and `src/components/BuyOutPlan.jsx` — existing full buy-out from zero.
 - `stories/OQ-145-apply-respec-plan.md` — pending Apply plan behavior; this story must not independently invent a second apply action.
-- `stories/done/OQ-144-respec-summary-game-order.md` — separately planned summary presentation.
+- `stories/OQ-144-respec-summary-game-order.md` — separately planned summary presentation.
 - `stories/OQ-150-curated-recommendation-profile-foundation.md` and `stories/OQ-151-recommendation-profile-selection.md` — define the profile registry and its association with the active configuration.
 - `stories/OQ-153-saved-workshop-configurations.md` — adds configuration switching and must invalidate plans created for a different configuration.
 
