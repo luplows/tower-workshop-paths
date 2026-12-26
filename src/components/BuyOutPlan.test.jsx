@@ -35,7 +35,7 @@ describe('BuyOutPlan', () => {
     expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument()
   })
 
-  it('OQ-144/AC-4: shows the purchase list with its paging only with ?debug', async () => {
+  it('OQ-144/AC-4: shows the purchase list only with ?debug', async () => {
     window.history.pushState({}, '', '/?debug')
     const user = userEvent.setup()
     render(<BuyOutPlan />)

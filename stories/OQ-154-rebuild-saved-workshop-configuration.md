@@ -42,7 +42,7 @@ As a player who just respecced, I want a practical purchase checklist for a save
 ## Context
 
 - `src/utils/buyOutPlan.js` — current from-zero prioritized simulation, distinct from exact-target reconstruction.
-- `stories/OQ-144-respec-summary-game-order.md` — game-ordered summary.
+- `stories/done/OQ-144-respec-summary-game-order.md` — game-ordered summary.
 - `stories/OQ-145-apply-respec-plan.md` — confirmed state updates; `stories/OQ-153-saved-workshop-configurations.md` — stored targets.
 - Owner confirmations, 2026-11-25 — Workshop upgrades, Enhancements, and purchased Workshop unlock groups are all preset-specific, so exact-target rebuilding covers all three. Lifetime coins and coins spent on Labs are global Respec inputs, not properties of a saved target. Initial exact-target reconstruction begins from zero, not from a partially purchased preset, and produces a static checklist without persisted checkoff progress. A budget shortfall is only informational: show the complete target and any shortfall instead of hiding upgrades. The owner notes that full target visibility is useful for configurations obtained from another player via a future import.
 

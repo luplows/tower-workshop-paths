@@ -17,27 +17,27 @@ sequence on screen.
 
 ## Acceptance criteria
 
-- [ ] **AC-1** — The summary is grouped under headings, in this order:
+- [x] **AC-1** — The summary is grouped under headings, in this order:
       - Workshop Attack, then Defense, then Utility;
       - then Enhancements Attack, Defense and Utility.
 
       A heading with no rows is left out.
-- [ ] **AC-2** — Within each group, rows are in the game's order, as
+- [x] **AC-2** — Within each group, rows are in the game's order, as
       `WORKSHOP_CATEGORIES` and `ENHANCEMENT_CATEGORIES` list the upgrades.
       Purchase order no longer decides it. Unlock-group purchases come first
       in their Workshop tab's group, before its upgrades, in the order
       `WORKSHOP_UNLOCK_GROUPS` lists them.
-- [ ] **AC-3** — The ordering is a function of the summary rows and the
+- [x] **AC-3** — The ordering is a function of the summary rows and the
       category data alone, tested in Vitest: a plan bought out of game order
       summarises in game order, and unlock rows come first in their tab, in
       the order `WORKSHOP_UNLOCK_GROUPS` lists them.
       `summarisePurchases` still derives the rows from the purchase list
       alone (OQ-8's AC-5).
-- [ ] **AC-4** — The "Purchases in order" list, and its "Show more"
+- [x] **AC-4** — The "Purchases in order" list, and its "Show more"
       paging, appear only when the page URL carries `?debug`. Without it,
       neither is rendered. The plan's ending (budget, spent, left, and how it
       ended) and the unpriced list show either way.
-- [ ] **AC-5** — Playwright:
+- [x] **AC-5** — Playwright:
       - the summary's group headings appear in AC-1's order;
       - the purchase list is absent without `?debug` and present with it.
 
