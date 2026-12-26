@@ -113,7 +113,7 @@ for (const [file, colorScheme] of [
       await page.getByLabel('Lifetime coins').fill('1500000')
       await page.getByLabel('Coins spent on Labs').fill('500000')
       await page.getByRole('button', { name: 'Plan buy-out' }).click()
-      await expect(page.getByRole('list', { name: 'Buy-out summary' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Workshop Attack', level: 3 })).toBeVisible()
 
       await settle(page)
       await expect(page).toHaveScreenshot(file)

@@ -1,3 +1,6 @@
+import { ENHANCEMENT_CATEGORIES } from '../data/enhancementCategories'
+import { WORKSHOP_CATEGORIES } from '../data/workshopCategories'
+import { WORKSHOP_UNLOCK_GROUPS } from '../data/workshopUnlockGroups'
 import { getPrioritizedNextUpgrades } from './cheapestNextUpgrades'
 import { COIN_SUFFIXES, parseCoins } from './parseCoins'
 import { unlockGroupKey } from './workshopUnlockGroups'
@@ -147,4 +150,62 @@ export function summarisePurchases(purchases) {
     }
   }
   return [...rows.values()]
+}
+
+// The game's own groupings and order (OQ-144): Workshop's three tabs, then
+// Enhancements' three, each named by tree. A heading with no rows is
+// skipped by the caller walking this array's output, not built here.
+const SUMMARY_GROUPS = [
+  { heading: 'Workshop Attack', source: 'workshop', categoryId: 'attack' },
+  { heading: 'Workshop Defense', source: 'workshop', categoryId: 'defense' },
+  { heading: 'Workshop Utility', source: 'workshop', categoryId: 'utility' },
+  { heading: 'Enhancements Attack', source: 'enhancement', categoryId: 'attack' },
+  { heading: 'Enhancements Defense', source: 'enhancement', categoryId: 'defense' },
+  { heading: 'Enhancements Utility', source: 'enhancement', categoryId: 'utility' },
+]
+
+const byCategoryId = (categories) => Object.fromEntries(categories.map((c) => [c.id, c]))
+const WORKSHOP_CATEGORY_BY_ID = byCategoryId(WORKSHOP_CATEGORIES)
+const ENHANCEMENT_CATEGORY_BY_ID = byCategoryId(ENHANCEMENT_CATEGORIES)
+
+// Index of `name` in a list of { name } objects, game order; a name absent
+// from the list (shouldn't happen for a real row) sorts last rather than
+// throwing.
+const gameOrderIndex = (list, name) => {
+  const index = list.findIndex((item) => item.name === name)
+  return index === -1 ? list.length : index
+}
+
+/**
+ * Groups `summarisePurchases`' rows by the game's own tabs, in the game's
+ * own order within each (OQ-144): a function of the rows and the category
+ * data alone, so it cannot drift from purchase order on its own. A
+ * Workshop tab's unlock rows come before its upgrade rows, in the order
+ * `WORKSHOP_UNLOCK_GROUPS` lists them; upgrade rows follow in
+ * `WORKSHOP_CATEGORIES`'/`ENHANCEMENT_CATEGORIES`' own order. Groups with
+ * no rows are left out.
+ */
+export function groupSummaryByTab(rows) {
+  return SUMMARY_GROUPS.map(({ heading, source, categoryId }) => {
+    const matches =
+      source === 'workshop'
+        ? rows.filter((row) => row.categoryId === categoryId && row.source !== 'enhancement')
+        : rows.filter((row) => row.categoryId === categoryId && row.source === 'enhancement')
+    if (matches.length === 0) return null
+
+    const sorted = [...matches].sort((a, b) => {
+      if (source === 'workshop' && a.source !== b.source) {
+        return a.source === 'unlock' ? -1 : 1
+      }
+      const list =
+        a.source === 'unlock'
+          ? WORKSHOP_UNLOCK_GROUPS[categoryId]
+          : source === 'workshop'
+            ? WORKSHOP_CATEGORY_BY_ID[categoryId].upgrades
+            : ENHANCEMENT_CATEGORY_BY_ID[categoryId].upgrades
+      return gameOrderIndex(list, a.name) - gameOrderIndex(list, b.name)
+    })
+
+    return { heading, rows: sorted }
+  }).filter(Boolean)
 }

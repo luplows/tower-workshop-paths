@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { ENHANCEMENT_CATEGORIES } from '../data/enhancementCategories'
 import { WORKSHOP_CATEGORIES } from '../data/workshopCategories'
-import { computeBuyOutBudget, simulateBuyOut, summarisePurchases } from './buyOutPlan'
+import { WORKSHOP_UNLOCK_GROUPS } from '../data/workshopUnlockGroups'
+import {
+  computeBuyOutBudget,
+  groupSummaryByTab,
+  simulateBuyOut,
+  summarisePurchases,
+} from './buyOutPlan'
+
+const summaryRow = (overrides) => ({
+  levelBefore: 0,
+  levelAfter: 1,
+  purchaseCount: 1,
+  totalCost: 1,
+  ...overrides,
+})
 
 describe('computeBuyOutBudget', () => {
   it('OQ-8/AC-1: budget is lifetime coins less coins spent on Labs', () => {
@@ -163,5 +177,55 @@ describe('summarisePurchases', () => {
       { source: 'enhancement', name: 'Damage', currentLevel: 0, nextLevel: 1, cost: 7 },
     ])
     expect(rows).toHaveLength(2)
+  })
+})
+
+describe('groupSummaryByTab', () => {
+  it('OQ-144/AC-1: orders the six possible headings Workshop Attack/Defense/Utility then Enhancements Attack/Defense/Utility, leaving out any with no rows', () => {
+    const rows = [
+      summaryRow({ source: 'enhancement', name: 'Health', categoryId: 'defense' }),
+      summaryRow({ source: 'workshop', name: 'Damage', categoryId: 'attack' }),
+    ]
+    expect(groupSummaryByTab(rows).map((group) => group.heading)).toEqual([
+      'Workshop Attack',
+      'Enhancements Defense',
+    ])
+  })
+
+  it('OQ-144/AC-2, AC-3: a plan bought out of game order summarises in the game\'s own order', () => {
+    const [first, second, third] = WORKSHOP_CATEGORIES.find((c) => c.id === 'attack').upgrades
+    const outOfOrder = [third, second, first].map((upgrade) =>
+      summaryRow({ source: 'workshop', name: upgrade.name, categoryId: 'attack' }),
+    )
+    const group = groupSummaryByTab(outOfOrder).find((g) => g.heading === 'Workshop Attack')
+    expect(group.rows.map((row) => row.name)).toEqual([first.name, second.name, third.name])
+  })
+
+  it('OQ-144/AC-2, AC-3: an Enhancement tab orders rows by ENHANCEMENT_CATEGORIES\' own order, regardless of row order', () => {
+    const [first, second] = ENHANCEMENT_CATEGORIES.find((c) => c.id === 'utility').upgrades
+    const outOfOrder = [second, first].map((upgrade) =>
+      summaryRow({ source: 'enhancement', name: upgrade.name, categoryId: 'utility' }),
+    )
+    const group = groupSummaryByTab(outOfOrder).find((g) => g.heading === 'Enhancements Utility')
+    expect(group.rows.map((row) => row.name)).toEqual([first.name, second.name])
+  })
+
+  it('OQ-144/AC-2, AC-3: unlock rows come first in their Workshop tab, in WORKSHOP_UNLOCK_GROUPS order', () => {
+    const paidGroups = WORKSHOP_UNLOCK_GROUPS.attack.slice(1, 3)
+    const unlockRows = [paidGroups[1], paidGroups[0]].map((group) =>
+      summaryRow({ source: 'unlock', name: group.name, categoryId: 'attack' }),
+    )
+    const upgradeRow = summaryRow({
+      source: 'workshop',
+      name: WORKSHOP_CATEGORIES.find((c) => c.id === 'attack').upgrades[0].name,
+      categoryId: 'attack',
+    })
+    const group = groupSummaryByTab([upgradeRow, ...unlockRows]).find((g) => g.heading === 'Workshop Attack')
+    expect(group.rows.map((row) => row.source)).toEqual(['unlock', 'unlock', 'workshop'])
+    expect(group.rows.map((row) => row.name)).toEqual([
+      paidGroups[0].name,
+      paidGroups[1].name,
+      upgradeRow.name,
+    ])
   })
 })
