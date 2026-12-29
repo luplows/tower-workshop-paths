@@ -88,7 +88,7 @@ test('OQ-144/AC-4, AC-5: the purchase list is absent without ?debug and present 
 test('OQ-8/AC-7: coins spent on Labs above lifetime coins shows an error and no plan', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?debug')
   await openRespec(page)
 
   await page.getByLabel('Lifetime coins').fill('100')
