@@ -10,6 +10,7 @@ beforeEach(() => {
 
 describe('BuyOutPlan', () => {
   it('OQ-8/AC-7: reports coins spent on Labs exceeding lifetime coins and shows no plan', async () => {
+    window.history.pushState({}, '', '/?debug')
     const user = userEvent.setup()
     render(<BuyOutPlan />)
     await user.type(screen.getByLabelText('Lifetime coins'), '100')
