@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { useLocalStorageState } from '../hooks/useLocalStorageState'
 import { STORAGE_KEYS } from '../storageKeys'
-import { computeBuyOutBudget, simulateBuyOut, summarisePurchases } from '../utils/buyOutPlan'
+import {
+  computeBuyOutBudget,
+  groupSummaryByTab,
+  simulateBuyOut,
+  summarisePurchases,
+} from '../utils/buyOutPlan'
 import { ENHANCEMENT_LAB_NAME } from '../utils/cheapestNextUpgrades'
 import { formatCoins } from '../utils/formatCoins'
 import { UpgradeLevelInput } from './UpgradeLevelInput'
@@ -24,6 +29,11 @@ const formatUnlockState = (level) => (level >= 1 ? 'Unlocked' : 'Locked')
 
 const rowClass = (entry) => `upgrade-path__row upgrade-path__row--${entry.categoryId} buy-out__row`
 const buttonClass = 'upgrade-path__buy buy-out__button'
+
+// The granular purchase list exists to verify the expected path in testing,
+// not for a player to read (OQ-144); it and its paging appear only behind
+// this URL flag.
+const hasDebugFlag = () => new URLSearchParams(window.location.search).has('debug')
 
 // Read when the plan is computed rather than held in state: the discount
 // Labs are owned by LabsInputs, which writes them to localStorage as they
@@ -55,6 +65,7 @@ export function BuyOutPlan() {
   )
   const [result, setResult] = useState(null)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const debug = hasDebugFlag()
 
   const handleCompute = () => {
     const { budget, error } = computeBuyOutBudget(lifetimeCoins, labCoinsSpent)
@@ -141,44 +152,52 @@ export function BuyOutPlan() {
             </div>
           )}
 
-          <h3 className="buy-out__subheading">Summary by upgrade</h3>
-          <ul className="buy-out__list" aria-label="Buy-out summary">
-            {result.summary.map((row) => (
-              <li key={`${row.source}-${row.name}`} className={rowClass(row)}>
-                <span className="upgrade-path__name">{displayName(row)}</span>
-                <span className="upgrade-path__level">
-                  Lv {row.levelBefore} → {row.levelAfter}
-                </span>
-                <span>
-                  {row.purchaseCount} purchase{row.purchaseCount === 1 ? '' : 's'}
-                </span>
-                <span>{formatCoins(row.totalCost)}</span>
-              </li>
-            ))}
-          </ul>
+          {groupSummaryByTab(result.summary).map((group) => (
+            <div key={group.heading}>
+              <h3 className="buy-out__subheading">{group.heading}</h3>
+              <ul className="buy-out__list" aria-label={`Buy-out summary: ${group.heading}`}>
+                {group.rows.map((row) => (
+                  <li key={`${row.source}-${row.name}`} className={rowClass(row)}>
+                    <span className="upgrade-path__name">{displayName(row)}</span>
+                    <span className="upgrade-path__level">
+                      Lv {row.levelBefore} → {row.levelAfter}
+                    </span>
+                    <span>
+                      {row.purchaseCount} purchase{row.purchaseCount === 1 ? '' : 's'}
+                    </span>
+                    <span>{formatCoins(row.totalCost)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-          <h3 className="buy-out__subheading">Purchases in order ({plan.purchases.length})</h3>
-          <ol className="buy-out__list" aria-label="Buy-out purchases">
-            {plan.purchases.slice(0, visibleCount).map((entry, index) => (
-              <li key={index} className={rowClass(entry)}>
-                <span className="upgrade-path__name">{displayName(entry)}</span>
-                <span className="upgrade-path__level">
-                  Lv {entry.currentLevel} → {entry.nextLevel}
-                </span>
-                <span>{formatCoins(entry.cost)}</span>
-              </li>
-            ))}
-          </ol>
-          {visibleCount < plan.purchases.length && (
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-            >
-              <span className="upgrade-path__buy-label">
-                Show more ({plan.purchases.length - visibleCount} left)
-              </span>
-            </button>
+          {debug && (
+            <>
+              <h3 className="buy-out__subheading">Purchases in order ({plan.purchases.length})</h3>
+              <ol className="buy-out__list" aria-label="Buy-out purchases">
+                {plan.purchases.slice(0, visibleCount).map((entry, index) => (
+                  <li key={index} className={rowClass(entry)}>
+                    <span className="upgrade-path__name">{displayName(entry)}</span>
+                    <span className="upgrade-path__level">
+                      Lv {entry.currentLevel} → {entry.nextLevel}
+                    </span>
+                    <span>{formatCoins(entry.cost)}</span>
+                  </li>
+                ))}
+              </ol>
+              {visibleCount < plan.purchases.length && (
+                <button
+                  type="button"
+                  className={buttonClass}
+                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                >
+                  <span className="upgrade-path__buy-label">
+                    Show more ({plan.purchases.length - visibleCount} left)
+                  </span>
+                </button>
+              )}
+            </>
           )}
         </>
       )}
