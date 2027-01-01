@@ -54,13 +54,22 @@ test('OQ-144/AC-1: the summary is grouped under headings in game-tab order', asy
   await page.goto('/')
   await openRespec(page)
 
-  await page.getByLabel('Lifetime coins').fill('1500000')
-  await page.getByLabel('Coins spent on Labs').fill('500000')
+  // With the Enhancements Lab at 0 a plan buys no Enhancements.
+  await page.getByLabel('Workshop Enhancements Lab').fill('1')
+  await page.getByLabel('Lifetime coins').fill('1.18q')
+  await page.getByLabel('Coins spent on Labs').fill('66.5T')
   await page.getByRole('button', { name: 'Plan buy-out' }).click()
 
   const headingTexts = await page.getByRole('heading', { level: 3 }).allTextContents()
   const tabHeadings = headingTexts.filter((text) => text.startsWith('Workshop') || text.startsWith('Enhancements'))
-  expect(tabHeadings.slice(0, 3)).toEqual(['Workshop Attack', 'Workshop Defense', 'Workshop Utility'])
+  expect(tabHeadings).toEqual([
+    'Workshop Attack',
+    'Workshop Defense',
+    'Workshop Utility',
+    'Enhancements Attack',
+    'Enhancements Defense',
+    'Enhancements Utility',
+  ])
 })
 
 test('OQ-144/AC-4, AC-5: the purchase list is absent without ?debug and present with it', async ({
